@@ -3,20 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Alimentos GAMA — Catálogo B2B</title>
+  <title>Alimentos GAMA — Catálogo Mayorista B2B</title>
+  <link rel="icon" type="image/png" href="imagenes/LOGO_ALIMENTOS%20GAMA-01.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          },
           colors: {
             brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              500: '#ea580c',
-              600: '#c2410c',
-              700: '#9a3412',
-              900: '#431407'
+              50: '#eff7fd',
+              100: '#dceefa',
+              200: '#b8ddf5',
+              500: '#0071bc',
+              600: '#0062a3',
+              700: '#004e82',
+              900: '#0a2942'
+            },
+            gama: {
+              gold: '#e5b242',
+              blue: '#0071bc',
+              red: '#e11d24',
+              ink: '#111827'
             }
           }
         }
@@ -24,32 +39,62 @@
     };
   </script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .gama-stripe {
+      background: linear-gradient(90deg, #111827 0%, #111827 25%, #e5b242 25%, #e5b242 50%, #0071bc 50%, #0071bc 75%, #e11d24 75%, #e11d24 100%);
+    }
+    .bg-mesh {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(0, 113, 188, 0.08) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(229, 178, 66, 0.10) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(225, 29, 36, 0.04) 0px, transparent 50%);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-mesh text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- ==================== FRANJA IDENTIDAD GAMA ==================== -->
+  <div class="gama-stripe h-1 w-full sticky top-0 z-40"></div>
 
   <!-- ==================== HEADER ==================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-lg shadow-sm">
-          G
-        </div>
-        <div>
-          <h1 class="font-bold text-slate-900 leading-tight text-base">Alimentos GAMA</h1>
-          <p class="text-xs text-slate-500">Pedidos Mayoristas</p>
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-1 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img
+          src="imagenes/LOGO_ALIMENTOS%20GAMA-01.png"
+          alt="Alimentos GAMA"
+          class="h-10 sm:h-11 w-auto object-contain shrink-0"
+        />
+        <div class="hidden sm:flex items-center gap-3 pl-3.5 border-l border-slate-200">
+          <div>
+            <p class="font-display font-bold text-slate-900 text-sm leading-tight">Catálogo Mayorista</p>
+            <p class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+              Precios y stock en tiempo real
+            </p>
+          </div>
         </div>
       </div>
 
-      <div id="header-client" class="hidden items-center gap-2">
+      <div id="header-client" class="hidden items-center gap-2.5">
         <div class="text-right hidden sm:block">
-          <p id="client-name-top" class="text-xs font-semibold text-slate-800 truncate max-w-[180px]"></p>
+          <p id="client-name-top" class="text-xs font-semibold text-slate-900 truncate max-w-[210px]"></p>
           <p id="client-vat-top" class="text-[11px] text-slate-500"></p>
         </div>
-        <button onclick="logout()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+        <button
+          type="button"
+          onclick="logout()"
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
           Cambiar
         </button>
       </div>
@@ -57,159 +102,239 @@
   </header>
 
   <!-- ==================== VISTA 1: LOGIN POR CÉDULA / RIF ==================== -->
-  <main id="view-login" class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-      <div class="text-center mb-6">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-          </svg>
+  <main id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md">
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+        <div class="gama-stripe h-1.5 w-full"></div>
+
+        <div class="p-7 sm:p-9">
+          <div class="text-center mb-7">
+            <div class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100 text-[11px] font-semibold tracking-wide uppercase mb-5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+              Portal B2B en Vivo
+            </div>
+
+            <img
+              src="imagenes/LOGO_ALIMENTOS%20GAMA-01.png"
+              alt="Alimentos GAMA"
+              class="h-20 sm:h-24 w-auto mx-auto object-contain mb-4"
+            />
+
+            <h1 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
+              Catálogo de Pedidos
+            </h1>
+            <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+              Ingresa tu Cédula o RIF registrado para consultar tu lista de precios y disponibilidad al instante.
+            </p>
+          </div>
+
+          <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label for="vat-input" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                Cédula o RIF
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+                  </svg>
+                </div>
+                <input
+                  id="vat-input"
+                  type="text"
+                  required
+                  autocomplete="off"
+                  placeholder="Ej: J407225529 o V20691001"
+                  class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none text-base font-medium uppercase tracking-wide transition"
+                />
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5 pl-1">Si escribes solo números, asumiremos prefijo V.</p>
+            </div>
+
+            <div id="login-error" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-2xl px-4 py-3"></div>
+
+            <button
+              id="login-btn"
+              type="submit"
+              class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-display font-bold text-base shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              <span>Ver Catálogo</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+          </form>
+
+          <div class="mt-7 pt-5 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+            <div class="px-1">
+              <p class="text-[11px] font-semibold text-slate-700">Stock en vivo</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Sincronizado</p>
+            </div>
+            <div class="px-1 border-x border-slate-100">
+              <p class="text-[11px] font-semibold text-slate-700">Tarifa B2B</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Por cliente</p>
+            </div>
+            <div class="px-1">
+              <p class="text-[11px] font-semibold text-slate-700">WhatsApp</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Confirmación</p>
+            </div>
+          </div>
         </div>
-        <h2 class="text-xl font-bold text-slate-900">Catálogo de Pedidos</h2>
-        <p class="text-sm text-slate-500 mt-1">Ingresa tu Cédula o RIF para ver tus precios y disponibilidad en tiempo real.</p>
       </div>
 
-      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label for="vat-input" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
-            Cédula o RIF
-          </label>
-          <input
-            id="vat-input"
-            type="text"
-            required
-            autocomplete="off"
-            placeholder="Ej: J407225529 o V20691001"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-base uppercase"
-          />
-          <p class="text-[11px] text-slate-400 mt-1">Si escribes solo números, asumiremos prefijo V.</p>
-        </div>
-
-        <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
-
-        <button
-          id="login-btn"
-          type="submit"
-          class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-base shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
-        >
-          <span>Ver Catálogo</span>
-        </button>
-      </form>
+      <p class="text-center text-xs text-slate-400 mt-5">
+        © Alimentos GAMA · Plataforma de Pedidos Mayoristas
+      </p>
     </div>
   </main>
 
   <!-- ==================== VISTA 2: CATÁLOGO ==================== -->
-  <main id="view-catalog" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-28">
+  <main id="view-catalog" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32">
     <!-- Banner de cliente móvil -->
-    <div class="sm:hidden bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 mb-3 flex items-center justify-between">
+    <div class="sm:hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm px-4 py-3 mb-4 flex items-center justify-between gap-3">
       <div class="min-w-0">
-        <p id="client-name-mobile" class="text-sm font-semibold text-slate-900 truncate"></p>
-        <p id="client-vat-mobile" class="text-xs text-slate-500"></p>
+        <p id="client-name-mobile" class="font-display text-sm font-bold text-slate-900 truncate"></p>
+        <p id="client-vat-mobile" class="text-xs text-slate-500 mt-0.5 truncate"></p>
       </div>
-      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+      <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
         Verificado
       </span>
     </div>
 
     <!-- Buscador y filtros -->
-    <div class="space-y-3 mb-4">
+    <div class="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-4 mb-5 space-y-3">
       <div class="relative">
-        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
         <input
           id="search-input"
           type="search"
           oninput="renderCatalog()"
-          placeholder="Buscar producto (ej: bocadillo, guayaba, galleta)..."
-          class="w-full pl-11 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm"
+          placeholder="Buscar por nombre, código o categoría (ej: bocadillo, guayaba)..."
+          class="w-full pl-11 pr-4 py-2.5 bg-slate-50/80 focus:bg-white rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none text-sm transition"
         />
       </div>
-      <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pt-0.5"></div>
     </div>
 
     <!-- Estado de carga / error -->
-    <div id="catalog-loading" class="hidden py-16 text-center text-slate-500 text-sm">
-      <div class="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-      Cargando catálogo y precios...
+    <div id="catalog-loading" class="hidden py-20 text-center text-slate-500 text-sm">
+      <div class="w-10 h-10 border-[3px] border-brand-600 border-t-transparent rounded-full animate-spin mx-auto mb-3.5"></div>
+      <p class="font-medium text-slate-700">Cargando catálogo y precios...</p>
+      <p class="text-xs text-slate-400 mt-1">Consultando disponibilidad en tiempo real</p>
     </div>
 
-    <div id="catalog-empty" class="hidden py-14 text-center text-slate-500 text-sm bg-white rounded-2xl border border-slate-200">
-      No encontramos productos que coincidan con tu búsqueda.
+    <div id="catalog-empty" class="hidden py-16 px-4 text-center bg-white rounded-3xl border border-slate-200/80 shadow-sm">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <p class="font-display font-bold text-slate-800 text-base">Sin resultados</p>
+      <p class="text-sm text-slate-500 mt-1">No encontramos productos que coincidan con tu búsqueda.</p>
     </div>
 
     <!-- Grilla de productos -->
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
   </main>
 
   <!-- ==================== BARRA INFERIOR DE CARRITO ==================== -->
-  <div id="cart-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg px-4 py-3">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
-      <div>
-        <p class="text-xs text-slate-500"><span id="cart-count">0</span> productos en el pedido</p>
-        <p class="text-lg font-bold text-slate-900">$<span id="cart-total">0.00</span> <span class="text-xs font-normal text-slate-500">USD</span></p>
+  <div id="cart-bar" class="hidden fixed bottom-0 inset-x-0 z-30 p-3 sm:p-4 pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl shadow-slate-900/30 border border-white/10 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-brand-500/20 border border-brand-400/30 text-gama-gold flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs text-slate-300"><span id="cart-count" class="font-bold text-white">0</span> productos en tu pedido</p>
+          <p class="font-display text-lg sm:text-xl font-extrabold text-white tabular-nums leading-tight">
+            $<span id="cart-total">0.00</span> <span class="text-xs font-medium text-slate-400">USD</span>
+          </p>
+        </div>
       </div>
       <button
+        type="button"
         onclick="openCheckout()"
-        class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition"
+        class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-display font-bold text-sm shadow-lg shadow-brand-500/30 transition inline-flex items-center gap-2 shrink-0"
       >
-        Revisar Pedido →
+        <span>Revisar Pedido</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
       </button>
     </div>
   </div>
 
   <!-- ==================== MODAL DE CHECKOUT ==================== -->
-  <div id="checkout-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-base">Confirmar Pedido</h3>
-        <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+  <div id="checkout-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="gama-stripe h-1 w-full shrink-0"></div>
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-slate-900 text-lg">Confirmar Pedido</h3>
+          <p class="text-xs text-slate-500">Verifica las cantidades antes de registrar</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeCheckout()"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition"
+          aria-label="Cerrar"
+        >✕</button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
         <div id="checkout-items" class="divide-y divide-slate-100"></div>
 
-        <div class="bg-slate-50 rounded-xl p-3.5 flex items-center justify-between">
-          <span class="text-sm font-medium text-slate-600">Total estimado</span>
-          <span class="text-lg font-bold text-slate-900">$<span id="checkout-total">0.00</span> USD</span>
+        <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 flex items-center justify-between">
+          <span class="text-sm font-semibold text-slate-700">Total estimado</span>
+          <span class="font-display text-xl font-extrabold text-slate-900 tabular-nums">$<span id="checkout-total">0.00</span> <span class="text-xs font-semibold text-slate-500">USD</span></span>
         </div>
 
         <div>
-          <label for="order-phone" class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="order-phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
             WhatsApp para confirmación del pedido
           </label>
           <input
             id="order-phone"
             type="tel"
             placeholder="Ej: 04146351464"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none text-sm transition"
           />
-          <p class="text-[11px] text-slate-400 mt-1">Te enviaremos el número de orden y resumen por WhatsApp.</p>
+          <p class="text-[11px] text-slate-400 mt-1.5">Te enviaremos el número de orden y resumen por WhatsApp.</p>
         </div>
 
         <div>
-          <label for="order-note" class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="order-note" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
             Nota de despacho (opcional)
           </label>
           <textarea
             id="order-note"
             rows="2"
             placeholder="Ej: Despachar mañana en la mañana, preguntar por..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm resize-none"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none text-sm resize-none transition"
           ></textarea>
         </div>
 
-        <div id="checkout-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+        <div id="checkout-error" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></div>
       </div>
 
-      <div class="p-4 border-t border-slate-200 flex gap-2.5">
-        <button onclick="closeCheckout()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">
+      <div class="p-4 sm:px-6 border-t border-slate-100 bg-slate-50/70 flex gap-3">
+        <button
+          type="button"
+          onclick="closeCheckout()"
+          class="px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition"
+        >
           Seguir comprando
         </button>
         <button
           id="submit-order-btn"
+          type="button"
           onclick="submitOrder()"
-          class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition disabled:opacity-60"
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-display font-bold text-sm shadow-lg shadow-emerald-600/25 transition disabled:opacity-60"
         >
           Registrar Pedido
         </button>
@@ -218,36 +343,43 @@
   </div>
 
   <!-- ==================== MODAL DE ÉXITO ==================== -->
-  <div id="success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-6 text-center shadow-xl">
-      <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-        </svg>
-      </div>
-      <h3 class="text-xl font-bold text-slate-900">¡Pedido Registrado!</h3>
-      <p class="text-sm text-slate-600 mt-1.5">
-        Tu orden <strong id="success-order-name" class="text-slate-900"></strong> por
-        <strong id="success-order-total" class="text-slate-900"></strong> quedó registrada para coordinar despacho.
-      </p>
-      <p id="success-wa-msg" class="text-xs text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2 mt-3"></p>
+  <div id="success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden text-center shadow-2xl">
+      <div class="gama-stripe h-1.5 w-full"></div>
+      <div class="p-7 sm:p-8">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-2xl font-extrabold text-slate-900">¡Pedido Registrado!</h3>
+        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Tu orden <strong id="success-order-name" class="text-slate-900 font-bold"></strong> por
+          <strong id="success-order-total" class="text-slate-900 font-bold tabular-nums"></strong> quedó registrada para coordinar despacho.
+        </p>
+        <p id="success-wa-msg" class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3.5 py-2.5 mt-4"></p>
 
-      <div class="mt-5 flex flex-col gap-2">
-        <a
-          id="open-wa-link"
-          href="#"
-          target="_blank"
-          rel="noopener"
-          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition"
-        >
-          Escribir por WhatsApp a Ventas
-        </a>
-        <button
-          onclick="closeSuccess()"
-          class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-medium text-sm hover:bg-slate-50"
-        >
-          Volver al Catálogo
-        </button>
+        <div class="mt-6 flex flex-col gap-2.5">
+          <a
+            id="open-wa-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm shadow-lg shadow-emerald-600/25 transition inline-flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 005.8 1.48h.01c6.58 0 11.94-5.36 11.94-11.95 0-3.19-1.24-6.19-3.49-8.41zM12.07 21.82h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.85 9.85 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 012.89 7c0 5.45-4.44 9.86-9.92 9.86zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+            </svg>
+            Escribir por WhatsApp a Ventas
+          </a>
+          <button
+            type="button"
+            onclick="closeSuccess()"
+            class="w-full py-3 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition"
+          >
+            Volver al Catálogo
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -376,7 +508,7 @@
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Ver Catálogo';
+        btn.innerHTML = `<span>Ver Catálogo</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>`;
       }
     }
 
@@ -453,7 +585,7 @@
         renderCategories();
         renderCatalog();
       } catch (err) {
-        gridEl.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 border border-red-200 rounded-xl p-4 text-sm">
+        gridEl.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 border border-red-200 rounded-2xl p-4 text-sm">
           ${escapeHtml(err.message || 'No se pudo cargar el catálogo. Intenta recargar la página.')}
         </div>`;
       } finally {
@@ -481,8 +613,8 @@
           onclick="selectCategoryByIndex(${idx})"
           class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
             active
-              ? 'bg-brand-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+              ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/25'
+              : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
           }"
         >${escapeHtml(cat)}</button>`;
       }).join('');
@@ -524,54 +656,63 @@
           : (!p.tracksStock ? 'Disponible' : `Disp: ${Number.isInteger(p.stock) ? p.stock : p.stock.toFixed(2)}`);
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm">
-            <div class="relative h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
+          <article class="group bg-white rounded-2xl border overflow-hidden flex flex-col transition-all duration-200 hover:shadow-lg hover:shadow-slate-200/70 hover:-translate-y-0.5 ${
+            qty > 0
+              ? 'border-brand-300 ring-2 ring-brand-500/20 shadow-md shadow-brand-500/10'
+              : 'border-slate-200/80 shadow-sm'
+          }">
+            <div class="relative h-44 bg-gradient-to-b from-slate-50 to-slate-100/90 flex items-center justify-center overflow-hidden">
               <img
                 src="${escapeHtml(p.imageUrl)}"
                 alt="${escapeHtml(p.name)}"
                 loading="lazy"
                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-50 to-orange-100 text-brand-700">
-                <span class="text-2xl font-bold tracking-wider">${escapeHtml(initials)}</span>
-                <span class="text-[10px] uppercase tracking-widest mt-1 opacity-75">Alimentos GAMA</span>
+              <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-50 via-white to-amber-50/70 text-brand-700 px-4">
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-200/70 flex items-center justify-center mb-2">
+                  <span class="font-display text-lg font-extrabold tracking-tight text-brand-700">${escapeHtml(initials)}</span>
+                </div>
+                <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Alimentos GAMA</span>
               </div>
-              <span class="absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-md shadow-sm ${
                 outOfStock
-                  ? 'bg-red-100 text-red-700'
-                  : 'bg-white/95 text-emerald-700 shadow-sm'
+                  ? 'bg-red-50/95 text-red-700 border border-red-200/80'
+                  : 'bg-white/95 text-emerald-700 border border-emerald-200/70'
               }">
+                <span class="w-1.5 h-1.5 rounded-full ${outOfStock ? 'bg-red-500' : 'bg-emerald-500'}"></span>
                 ${escapeHtml(stockLabel)}
               </span>
             </div>
 
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
               <div>
-                ${p.code ? `<p class="text-[11px] font-mono text-slate-400">${escapeHtml(p.code)}</p>` : ''}
-                <h3 class="font-semibold text-slate-900 text-sm leading-snug mt-0.5">${escapeHtml(p.name)}</h3>
-                ${p.uom ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(p.uom)}</p>` : ''}
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  ${p.code ? `<span class="inline-block text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(p.code)}</span>` : '<span></span>'}
+                  ${p.uom ? `<span class="text-[11px] text-slate-400">${escapeHtml(p.uom)}</span>` : ''}
+                </div>
+                <h3 class="font-display font-bold text-slate-900 text-sm leading-snug">${escapeHtml(p.name)}</h3>
               </div>
 
-              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                <div>
-                  <span class="text-lg font-bold text-slate-900">$${p.price.toFixed(2)}</span>
-                  <span class="text-[11px] text-slate-500">${escapeHtml(p.currency)}</span>
+              <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                <div class="tabular-nums">
+                  <span class="font-display text-xl font-extrabold text-slate-900">$${p.price.toFixed(2)}</span>
+                  <span class="text-[11px] font-medium text-slate-400 ml-0.5">${escapeHtml(p.currency)}</span>
                 </div>
 
                 ${outOfStock ? `
-                  <span class="text-xs text-slate-400 font-medium">Sin stock</span>
+                  <span class="text-xs text-slate-400 font-medium px-2.5 py-1 rounded-lg bg-slate-50">Sin stock</span>
                 ` : qty === 0 ? `
                   <button
                     type="button"
                     onclick="updateQty(${p.id}, 1)"
-                    class="px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs transition"
+                    class="px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-semibold text-xs transition shadow-sm"
                   >+ Agregar</button>
                 ` : `
-                  <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-1">
-                    <button type="button" onclick="updateQty(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 font-bold shadow-sm">−</button>
-                    <span class="w-6 text-center text-sm font-bold">${qty}</span>
-                    <button type="button" onclick="updateQty(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold shadow-sm">+</button>
+                  <div class="flex items-center gap-1.5 bg-brand-50 border border-brand-200/80 rounded-xl p-1">
+                    <button type="button" onclick="updateQty(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-bold shadow-sm transition">−</button>
+                    <span class="w-7 text-center text-sm font-bold text-brand-900 tabular-nums">${qty}</span>
+                    <button type="button" onclick="updateQty(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-sm transition">+</button>
                   </div>
                 `}
               </div>
@@ -622,12 +763,12 @@
       if (!items.length) return;
 
       document.getElementById('checkout-items').innerHTML = items.map(i => `
-        <div class="py-2.5 flex items-center justify-between gap-3 text-sm">
+        <div class="py-3 flex items-center justify-between gap-3 text-sm">
           <div class="min-w-0">
-            <p class="font-medium text-slate-800 truncate">${escapeHtml(i.name)}</p>
-            <p class="text-xs text-slate-500">${i.qty} x $${i.price.toFixed(2)} ${escapeHtml(i.currency)}</p>
+            <p class="font-semibold text-slate-900 truncate">${escapeHtml(i.name)}</p>
+            <p class="text-xs text-slate-500 mt-0.5 tabular-nums">${i.qty} × $${i.price.toFixed(2)} ${escapeHtml(i.currency)}</p>
           </div>
-          <span class="font-semibold text-slate-900 shrink-0">$${i.subtotal.toFixed(2)}</span>
+          <span class="font-display font-bold text-slate-900 shrink-0 tabular-nums">$${i.subtotal.toFixed(2)}</span>
         </div>
       `).join('');
 
