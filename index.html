@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Alimentos GAMA — Catálogo B2B</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#ea580c',
+              600: '#c2410c',
+              700: '#9a3412',
+              900: '#431407'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-lg shadow-sm">
+          G
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight text-base">Alimentos GAMA</h1>
+          <p class="text-xs text-slate-500">Pedidos Mayoristas</p>
+        </div>
+      </div>
+
+      <div id="header-client" class="hidden items-center gap-2">
+        <div class="text-right hidden sm:block">
+          <p id="client-name-top" class="text-xs font-semibold text-slate-800 truncate max-w-[180px]"></p>
+          <p id="client-vat-top" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button onclick="logout()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+          Cambiar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VISTA 1: LOGIN POR CÉDULA / RIF ==================== -->
+  <main id="view-login" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">Catálogo de Pedidos</h2>
+        <p class="text-sm text-slate-500 mt-1">Ingresa tu Cédula o RIF para ver tus precios y disponibilidad en tiempo real.</p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="vat-input" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
+            Cédula o RIF
+          </label>
+          <input
+            id="vat-input"
+            type="text"
+            required
+            autocomplete="off"
+            placeholder="Ej: J407225529 o V20691001"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-base uppercase"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Si escribes solo números, asumiremos prefijo V.</p>
+        </div>
+
+        <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <button
+          id="login-btn"
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-base shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+        >
+          <span>Ver Catálogo</span>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== VISTA 2: CATÁLOGO ==================== -->
+  <main id="view-catalog" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-28">
+    <!-- Banner de cliente móvil -->
+    <div class="sm:hidden bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 mb-3 flex items-center justify-between">
+      <div class="min-w-0">
+        <p id="client-name-mobile" class="text-sm font-semibold text-slate-900 truncate"></p>
+        <p id="client-vat-mobile" class="text-xs text-slate-500"></p>
+      </div>
+      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        Verificado
+      </span>
+    </div>
+
+    <!-- Buscador y filtros -->
+    <div class="space-y-3 mb-4">
+      <div class="relative">
+        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          oninput="renderCatalog()"
+          placeholder="Buscar producto (ej: bocadillo, guayaba, galleta)..."
+          class="w-full pl-11 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm"
+        />
+      </div>
+      <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+    <!-- Estado de carga / error -->
+    <div id="catalog-loading" class="hidden py-16 text-center text-slate-500 text-sm">
+      <div class="w-8 h-8 border-2 border-brand-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      Cargando catálogo y precios...
+    </div>
+
+    <div id="catalog-empty" class="hidden py-14 text-center text-slate-500 text-sm bg-white rounded-2xl border border-slate-200">
+      No encontramos productos que coincidan con tu búsqueda.
+    </div>
+
+    <!-- Grilla de productos -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+  </main>
+
+  <!-- ==================== BARRA INFERIOR DE CARRITO ==================== -->
+  <div id="cart-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+      <div>
+        <p class="text-xs text-slate-500"><span id="cart-count">0</span> productos en el pedido</p>
+        <p class="text-lg font-bold text-slate-900">$<span id="cart-total">0.00</span> <span class="text-xs font-normal text-slate-500">USD</span></p>
+      </div>
+      <button
+        onclick="openCheckout()"
+        class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition"
+      >
+        Revisar Pedido →
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE CHECKOUT ==================== -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">Confirmar Pedido</h3>
+        <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div id="checkout-items" class="divide-y divide-slate-100"></div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-600">Total estimado</span>
+          <span class="text-lg font-bold text-slate-900">$<span id="checkout-total">0.00</span> USD</span>
+        </div>
+
+        <div>
+          <label for="order-phone" class="block text-xs font-semibold text-slate-700 mb-1">
+            WhatsApp para confirmación del pedido
+          </label>
+          <input
+            id="order-phone"
+            type="tel"
+            placeholder="Ej: 04146351464"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Te enviaremos el número de orden y resumen por WhatsApp.</p>
+        </div>
+
+        <div>
+          <label for="order-note" class="block text-xs font-semibold text-slate-700 mb-1">
+            Nota de despacho (opcional)
+          </label>
+          <textarea
+            id="order-note"
+            rows="2"
+            placeholder="Ej: Despachar mañana en la mañana, preguntar por..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm resize-none"
+          ></textarea>
+        </div>
+
+        <div id="checkout-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 flex gap-2.5">
+        <button onclick="closeCheckout()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50">
+          Seguir comprando
+        </button>
+        <button
+          id="submit-order-btn"
+          onclick="submitOrder()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition disabled:opacity-60"
+        >
+          Registrar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE ÉXITO ==================== -->
+  <div id="success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 text-center shadow-xl">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900">¡Pedido Registrado!</h3>
+      <p class="text-sm text-slate-600 mt-1.5">
+        Tu orden <strong id="success-order-name" class="text-slate-900"></strong> por
+        <strong id="success-order-total" class="text-slate-900"></strong> quedó registrada para coordinar despacho.
+      </p>
+      <p id="success-wa-msg" class="text-xs text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2 mt-3"></p>
+
+      <div class="mt-5 flex flex-col gap-2">
+        <a
+          id="open-wa-link"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition"
+        >
+          Escribir por WhatsApp a Ventas
+        </a>
+        <button
+          onclick="closeSuccess()"
+          class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-medium text-sm hover:bg-slate-50"
+        >
+          Volver al Catálogo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONFIGURACIÓN ====================
+    const CONFIG = {
+      API_BASE: 'https://atom.alimentosgama.com/webhook',
+      ODOO_URL: 'https://alimentosgama.com',
+      SALES_WHATSAPP: '584146899226'
+    };
+
+    // ==================== ESTADO ====================
+    let state = {
+      client: null,       // { id, name, vat, phone, pricelist }
+      products: [],       // lista normalizada
+      categories: [],     // lista de categorías únicas
+      cart: {},           // { [productId]: quantity }
+      selectedCategory: 'Todos'
+    };
+
+    // ==================== UTILIDADES ====================
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function parseJsonSafe(res) {
+      const text = await res.text();
+      if (!text) return null;
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        return { detail: text };
+      }
+    }
+
+    function cleanProductName(rawName, code) {
+      const name = String(rawName || 'Producto').trim();
+      if (code) {
+        const prefix = `[${code}]`;
+        if (name.startsWith(prefix)) {
+          return name.slice(prefix.length).trim() || name;
+        }
+      }
+      return name;
+    }
+
+    // ==================== INICIO ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('gama_b2b_client');
+      if (saved) {
+        try {
+          state.client = JSON.parse(saved);
+          if (state.client?.id) {
+            enterCatalog();
+            return;
+          }
+        } catch (_) {}
+      }
+      showLogin();
+    });
+
+    function showLogin() {
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('view-catalog').classList.add('hidden');
+      document.getElementById('header-client').classList.add('hidden');
+      document.getElementById('header-client').classList.remove('flex');
+      document.getElementById('cart-bar').classList.add('hidden');
+    }
+
+    function logout() {
+      localStorage.removeItem('gama_b2b_client');
+      state = { client: null, products: [], categories: [], cart: {}, selectedCategory: 'Todos' };
+      document.getElementById('vat-input').value = '';
+      showLogin();
+    }
+
+    // ==================== LOGIN ====================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('vat-input').value.trim();
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+      errEl.classList.add('hidden');
+
+      let vat = input.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      if (/^\d+$/.test(vat)) vat = 'V' + vat;
+      if (vat.length < 5) {
+        errEl.textContent = 'Ingresa una cédula o RIF válido.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      try {
+        const res = await fetch(`${CONFIG.API_BASE}/web-cliente`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ vat })
+        });
+        const data = await parseJsonSafe(res);
+        const cliente = data?.clientes?.[0] || data?.cliente || (data?.id ? data : null);
+
+        if (!res.ok || !cliente?.id) {
+          throw new Error(data?.detail || data?.message || 'No encontramos un cliente registrado con ese RIF/Cédula.');
+        }
+
+        state.client = {
+          id: cliente.id,
+          name: cliente.name || 'Cliente',
+          vat: cliente.vat || vat,
+          phone: cliente.mobile || cliente.phone || '',
+          pricelist: cliente.pricelist || ''
+        };
+        localStorage.setItem('gama_b2b_client', JSON.stringify(state.client));
+        enterCatalog();
+      } catch (err) {
+        errEl.textContent = err.message || 'Error conectando con el servidor.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ver Catálogo';
+      }
+    }
+
+    // ==================== CATÁLOGO ====================
+    async function enterCatalog() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-catalog').classList.remove('hidden');
+      document.getElementById('header-client').classList.remove('hidden');
+      document.getElementById('header-client').classList.add('flex');
+
+      const vatLabel = state.client.pricelist
+        ? `${state.client.vat} · ${state.client.pricelist}`
+        : state.client.vat;
+
+      document.getElementById('client-name-top').textContent = state.client.name;
+      document.getElementById('client-vat-top').textContent = vatLabel;
+      document.getElementById('client-name-mobile').textContent = state.client.name;
+      document.getElementById('client-vat-mobile').textContent = vatLabel;
+      document.getElementById('order-phone').value = state.client.phone || '';
+
+      await loadCatalog();
+    }
+
+    function normalizeProducts(raw) {
+      const list = Array.isArray(raw)
+        ? raw
+        : (raw?.productos || raw?.products || raw?.items || raw?.catalogo || raw?.data || []);
+
+      return list
+        .map(p => {
+          const id = Number(p.product_id ?? p.id);
+          if (!id) return null;
+          const code = p.codigo || p.default_code || p.sku || '';
+          const name = cleanProductName(p.nombre || p.name, code);
+          const price = Number(p.precio_unitario ?? p.price ?? p.precio ?? p.price_unit ?? p.list_price ?? 0);
+          const stock = Number(p.stock_disponible ?? p.qty_available ?? p.stock ?? p.existencia ?? p.disponible ?? 0);
+          const tracksStock = p.controla_stock !== false;
+          const category = p.categoria || p.category_name || p.categ_name || (typeof p.category === 'string' ? p.category : p.category?.name) || 'General';
+          const uom = p.unidad_medida || '';
+          const currency = p.moneda || 'USD';
+
+          return {
+            id,
+            code,
+            name,
+            price: Number.isFinite(price) ? price : 0,
+            stock: Number.isFinite(stock) ? stock : 0,
+            tracksStock,
+            category,
+            uom,
+            currency,
+            imageUrl: p.image_url || `${CONFIG.ODOO_URL}/web/image/product.product/${id}/image_512`
+          };
+        })
+        .filter(Boolean);
+    }
+
+    async function loadCatalog() {
+      const loadingEl = document.getElementById('catalog-loading');
+      const gridEl = document.getElementById('product-grid');
+      const emptyEl = document.getElementById('catalog-empty');
+      loadingEl.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+      gridEl.innerHTML = '';
+
+      try {
+        const res = await fetch(`${CONFIG.API_BASE}/web-catalogo?partner_id=${encodeURIComponent(state.client.id)}`);
+        const data = await parseJsonSafe(res);
+        if (!res.ok) {
+          throw new Error(data?.detail || data?.message || 'No se pudo cargar el catálogo.');
+        }
+
+        state.products = normalizeProducts(data);
+        renderCategories();
+        renderCatalog();
+      } catch (err) {
+        gridEl.innerHTML = `<div class="col-span-full bg-red-50 text-red-700 border border-red-200 rounded-xl p-4 text-sm">
+          ${escapeHtml(err.message || 'No se pudo cargar el catálogo. Intenta recargar la página.')}
+        </div>`;
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    function renderCategories() {
+      const cats = ['Todos', ...new Set(state.products.map(p => p.category).filter(Boolean))];
+      state.categories = cats;
+      if (!cats.includes(state.selectedCategory)) {
+        state.selectedCategory = 'Todos';
+      }
+
+      const container = document.getElementById('category-pills');
+      if (cats.length <= 2) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = cats.map((cat, idx) => {
+        const active = state.selectedCategory === cat;
+        return `<button
+          type="button"
+          onclick="selectCategoryByIndex(${idx})"
+          class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+            active
+              ? 'bg-brand-600 text-white shadow-sm'
+              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+          }"
+        >${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategoryByIndex(idx) {
+      state.selectedCategory = state.categories[idx] || 'Todos';
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const grid = document.getElementById('product-grid');
+      const emptyEl = document.getElementById('catalog-empty');
+
+      const filtered = state.products.filter(p => {
+        const matchCat = state.selectedCategory === 'Todos' || p.category === state.selectedCategory;
+        const matchQ = !q
+          || p.name.toLowerCase().includes(q)
+          || p.code.toLowerCase().includes(q)
+          || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const qty = state.cart[p.id] || 0;
+        const outOfStock = p.tracksStock && p.stock <= 0;
+        const initials = p.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'AG';
+        const stockLabel = outOfStock
+          ? 'Agotado'
+          : (!p.tracksStock ? 'Disponible' : `Disp: ${Number.isInteger(p.stock) ? p.stock : p.stock.toFixed(2)}`);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm">
+            <div class="relative h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
+              <img
+                src="${escapeHtml(p.imageUrl)}"
+                alt="${escapeHtml(p.name)}"
+                loading="lazy"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                class="w-full h-full object-cover"
+              />
+              <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-50 to-orange-100 text-brand-700">
+                <span class="text-2xl font-bold tracking-wider">${escapeHtml(initials)}</span>
+                <span class="text-[10px] uppercase tracking-widest mt-1 opacity-75">Alimentos GAMA</span>
+              </div>
+              <span class="absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                outOfStock
+                  ? 'bg-red-100 text-red-700'
+                  : 'bg-white/95 text-emerald-700 shadow-sm'
+              }">
+                ${escapeHtml(stockLabel)}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                ${p.code ? `<p class="text-[11px] font-mono text-slate-400">${escapeHtml(p.code)}</p>` : ''}
+                <h3 class="font-semibold text-slate-900 text-sm leading-snug mt-0.5">${escapeHtml(p.name)}</h3>
+                ${p.uom ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(p.uom)}</p>` : ''}
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div>
+                  <span class="text-lg font-bold text-slate-900">$${p.price.toFixed(2)}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(p.currency)}</span>
+                </div>
+
+                ${outOfStock ? `
+                  <span class="text-xs text-slate-400 font-medium">Sin stock</span>
+                ` : qty === 0 ? `
+                  <button
+                    type="button"
+                    onclick="updateQty(${p.id}, 1)"
+                    class="px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs transition"
+                  >+ Agregar</button>
+                ` : `
+                  <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-1">
+                    <button type="button" onclick="updateQty(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 font-bold shadow-sm">−</button>
+                    <span class="w-6 text-center text-sm font-bold">${qty}</span>
+                    <button type="button" onclick="updateQty(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold shadow-sm">+</button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function updateQty(productId, delta) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      const current = state.cart[productId] || 0;
+      const maxQty = product.tracksStock ? product.stock : Infinity;
+      const next = Math.max(0, Math.min(maxQty, current + delta));
+      if (next === 0) delete state.cart[productId];
+      else state.cart[productId] = next;
+
+      renderCatalog();
+      updateCartBar();
+    }
+
+    function getCartSummary() {
+      const items = Object.entries(state.cart).map(([id, qty]) => {
+        const p = state.products.find(x => x.id === Number(id));
+        return p ? { ...p, qty, subtotal: p.price * qty } : null;
+      }).filter(Boolean);
+      const total = items.reduce((acc, i) => acc + i.subtotal, 0);
+      const count = items.reduce((acc, i) => acc + i.qty, 0);
+      return { items, total, count };
+    }
+
+    function updateCartBar() {
+      const { count, total } = getCartSummary();
+      const bar = document.getElementById('cart-bar');
+      if (count > 0) {
+        document.getElementById('cart-count').textContent = count;
+        document.getElementById('cart-total').textContent = total.toFixed(2);
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    // ==================== CHECKOUT & ENVÍO ====================
+    function openCheckout() {
+      const { items, total } = getCartSummary();
+      if (!items.length) return;
+
+      document.getElementById('checkout-items').innerHTML = items.map(i => `
+        <div class="py-2.5 flex items-center justify-between gap-3 text-sm">
+          <div class="min-w-0">
+            <p class="font-medium text-slate-800 truncate">${escapeHtml(i.name)}</p>
+            <p class="text-xs text-slate-500">${i.qty} x $${i.price.toFixed(2)} ${escapeHtml(i.currency)}</p>
+          </div>
+          <span class="font-semibold text-slate-900 shrink-0">$${i.subtotal.toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('checkout-total').textContent = total.toFixed(2);
+      document.getElementById('checkout-error').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function formatWaPhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0') && digits.length === 11) digits = '58' + digits.slice(1);
+      else if (digits.length === 10 && digits.startsWith('4')) digits = '58' + digits;
+      return digits;
+    }
+
+    async function submitOrder() {
+      const { items, total } = getCartSummary();
+      const btn = document.getElementById('submit-order-btn');
+      const errEl = document.getElementById('checkout-error');
+      const phone = formatWaPhone(document.getElementById('order-phone').value);
+      const note = document.getElementById('order-note').value.trim();
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
+
+      const payload = {
+        partner_id: state.client.id,
+        client_name: state.client.name,
+        phone,
+        note: note || 'Pedido registrado desde Catálogo Web',
+        lines: items.map(i => ({ product_id: i.id, quantity: i.qty })),
+        resumen_texto: items.map(i => `• ${i.qty}x ${i.name} ($${i.subtotal.toFixed(2)})`).join('\n'),
+        total_estimado: Number(total.toFixed(2))
+      };
+
+      try {
+        const res = await fetch(`${CONFIG.API_BASE}/web-pedido`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await parseJsonSafe(res);
+
+        if (!res.ok || data?.ok === false) {
+          throw new Error(data?.detail || data?.message || 'No se pudo registrar el pedido.');
+        }
+
+        const orderName = data?.order_name || data?.name || data?.pedido?.name || 'Registrado';
+        const finalTotal = Number(data?.amount_total ?? data?.total ?? total).toFixed(2);
+
+        closeCheckout();
+        state.cart = {};
+        updateCartBar();
+        renderCatalog();
+
+        document.getElementById('success-order-name').textContent = orderName;
+        document.getElementById('success-order-total').textContent = `$${finalTotal} USD`;
+        document.getElementById('success-wa-msg').textContent = phone
+          ? `Enviamos la confirmación al WhatsApp +${phone}.`
+          : 'Tu pedido ya está visible para el equipo de despacho.';
+
+        const waMsg = encodeURIComponent(`Hola Alimentos GAMA, acabo de registrar el pedido ${orderName} (${state.client.name}) por $${finalTotal} USD desde el catálogo web.`);
+        document.getElementById('open-wa-link').href = `https://wa.me/${CONFIG.SALES_WHATSAPP}?text=${waMsg}`;
+        document.getElementById('success-modal').classList.remove('hidden');
+      } catch (err) {
+        errEl.textContent = err.message || 'Error al enviar el pedido.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Registrar Pedido';
+      }
+    }
+
+    function closeSuccess() {
+      document.getElementById('success-modal').classList.add('hidden');
+      loadCatalog(); // Refresca stock
+    }
+  </script>
+</body>
+</html>
