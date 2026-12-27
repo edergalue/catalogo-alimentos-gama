@@ -799,10 +799,12 @@
                 </div>
 
                 ${hasPvp ? `
-                  <div class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 text-center leading-tight tabular-nums shrink-0">
-                    <p class="text-[10px] font-medium text-slate-500">PVP sug.</p>
-                    <p class="text-xs font-bold text-slate-800">$${p.suggestedPvp.toFixed(2)}</p>
-                    ${p.suggestedUnitPvp > 0 ? `<p class="text-[10px] text-slate-400">$${p.suggestedUnitPvp.toFixed(2)} c/u</p>` : ''}
+                  <div class="flex flex-col items-center text-center tabular-nums shrink-0">
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 leading-none mb-1">PVP sug.</p>
+                    <div class="px-3 sm:px-3.5 py-1.5 rounded-xl bg-yellow-400 border border-amber-400/90 shadow-sm">
+                      <span class="block font-display text-base sm:text-lg font-extrabold text-slate-900 leading-none">$${p.suggestedPvp.toFixed(2)}</span>
+                    </div>
+                    ${p.suggestedUnitPvp > 0 ? `<p class="text-[10px] text-slate-500 leading-none mt-0.5">$${p.suggestedUnitPvp.toFixed(2)} c/u</p>` : ''}
                   </div>
                 ` : ''}
 
