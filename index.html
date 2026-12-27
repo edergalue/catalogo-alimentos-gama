@@ -242,24 +242,29 @@
 
   <!-- ==================== BARRA INFERIOR DE CARRITO ==================== -->
   <div id="cart-bar" class="hidden fixed bottom-0 inset-x-0 z-30 p-3 sm:p-4 pointer-events-none">
-    <div class="max-w-3xl mx-auto pointer-events-auto bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl shadow-slate-900/30 border border-white/10 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-brand-500/20 border border-brand-400/30 text-gama-gold flex items-center justify-center shrink-0">
+    <div class="max-w-3xl mx-auto pointer-events-auto bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl shadow-slate-900/30 border border-white/10 px-3.5 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4">
+      <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand-500/20 border border-brand-400/30 text-gama-gold flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
           </svg>
         </div>
-        <div>
-          <p class="text-xs text-slate-300"><span id="cart-count" class="font-bold text-white">0</span> productos en tu pedido</p>
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate"><span id="cart-count" class="font-bold text-white">0</span> productos en tu pedido</p>
           <p class="font-display text-lg sm:text-xl font-extrabold text-white tabular-nums leading-tight">
             $<span id="cart-total">0.00</span> <span class="text-xs font-medium text-slate-400">USD</span>
           </p>
+          <div id="cart-profit-wrap" class="hidden mt-1">
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-300 border border-lime-400/35 tabular-nums whitespace-nowrap">
+              Ganas +$<span id="cart-profit">0.00</span>
+            </span>
+          </div>
         </div>
       </div>
       <button
         type="button"
         onclick="openCheckout()"
-        class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-display font-bold text-sm shadow-lg shadow-brand-500/30 transition inline-flex items-center gap-2 shrink-0"
+        class="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-display font-bold text-xs sm:text-sm shadow-lg shadow-brand-500/30 transition inline-flex items-center gap-1.5 sm:gap-2 shrink-0"
       >
         <span>Revisar Pedido</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -935,28 +940,39 @@
         if (!p) return null;
         const pricing = getActivePricing(p, qty);
         const subtotal = round2(pricing.activePrice * qty);
+        const profit = p.suggestedPvp > 0 ? pricing.totalProfit : 0;
         return {
           ...p,
           qty,
           price: pricing.activePrice,
           promoPct: pricing.promoPct,
           promoLabel: pricing.promoLabel,
-          subtotal
+          subtotal,
+          profit
         };
       }).filter(Boolean);
       const total = round2(items.reduce((acc, i) => acc + i.subtotal, 0));
+      const totalProfit = round2(items.reduce((acc, i) => acc + i.profit, 0));
       const count = items.reduce((acc, i) => acc + i.qty, 0);
-      return { items, total, count };
+      return { items, total, totalProfit, count };
     }
 
     function updateCartBar() {
-      const { count, total } = getCartSummary();
+      const { count, total, totalProfit } = getCartSummary();
       const bar = document.getElementById('cart-bar');
+      const profitWrap = document.getElementById('cart-profit-wrap');
       if (count > 0) {
         document.getElementById('cart-count').textContent = count;
         document.getElementById('cart-total').textContent = total.toFixed(2);
+        if (totalProfit > 0) {
+          document.getElementById('cart-profit').textContent = totalProfit.toFixed(2);
+          profitWrap.classList.remove('hidden');
+        } else {
+          profitWrap.classList.add('hidden');
+        }
         bar.classList.remove('hidden');
       } else {
+        profitWrap.classList.add('hidden');
         bar.classList.add('hidden');
       }
     }
