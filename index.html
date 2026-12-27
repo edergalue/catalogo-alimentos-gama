@@ -535,9 +535,7 @@
       document.getElementById('header-client').classList.remove('hidden');
       document.getElementById('header-client').classList.add('flex');
 
-      const vatLabel = state.client.pricelist
-        ? `${state.client.vat} · ${state.client.pricelist}`
-        : state.client.vat;
+      const vatLabel = state.client.vat || '';
 
       document.getElementById('client-name-top').textContent = state.client.name;
       document.getElementById('client-vat-top').textContent = vatLabel;
@@ -655,6 +653,13 @@
       }
     }
 
+    function formatCategoryLabel(category) {
+      const str = String(category ?? '').trim();
+      if (!str.includes('/')) return str;
+      const parts = str.split('/').map(part => part.trim()).filter(Boolean);
+      return parts.length ? parts[parts.length - 1] : str;
+    }
+
     function renderCategories() {
       const cats = ['Todos', ...new Set(state.products.map(p => p.category).filter(Boolean))];
       state.categories = cats;
@@ -678,7 +683,7 @@
               ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/25'
               : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
           }"
-        >${escapeHtml(cat)}</button>`;
+        >${escapeHtml(formatCategoryLabel(cat))}</button>`;
       }).join('');
     }
 
@@ -713,9 +718,7 @@
         const qty = state.cart[p.id] || 0;
         const outOfStock = p.tracksStock && p.stock <= 0;
         const initials = p.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'AG';
-        const stockLabel = outOfStock
-          ? 'Agotado'
-          : (!p.tracksStock ? 'Disponible' : `Disp: ${Number.isInteger(p.stock) ? p.stock : p.stock.toFixed(2)}`);
+        const stockLabel = outOfStock ? 'Agotado' : 'Disponible';
 
         const hasPromo = p.promoPct > 0;
         const hasBasePrice = hasPromo && p.basePrice > 0;
