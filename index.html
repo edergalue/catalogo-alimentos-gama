@@ -189,7 +189,7 @@
   </main>
 
   <!-- ==================== VISTA 2: CATÁLOGO ==================== -->
-  <main id="view-catalog" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32">
+  <main id="view-catalog" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32 overflow-x-clip">
     <!-- Banner de cliente móvil -->
     <div class="sm:hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm px-4 py-3 mb-4 flex items-center justify-between gap-3">
       <div class="min-w-0">
@@ -237,7 +237,7 @@
     </div>
 
     <!-- Grilla de productos -->
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-7 pt-2"></div>
   </main>
 
   <!-- ==================== BARRA INFERIOR DE CARRITO ==================== -->
@@ -728,26 +728,26 @@
           : '';
 
         return `
-          <article class="group bg-white rounded-2xl border overflow-hidden flex flex-col transition-all duration-200 hover:shadow-lg hover:shadow-slate-200/70 hover:-translate-y-0.5 ${
+          <article class="relative group bg-white rounded-2xl border overflow-visible flex flex-col transition-all duration-200 hover:shadow-lg hover:shadow-slate-200/70 hover:-translate-y-0.5 ${
             qty > 0
               ? 'border-brand-300 ring-2 ring-brand-500/20 shadow-md shadow-brand-500/10'
               : 'border-slate-200/80 shadow-sm'
           }">
-            <div class="relative h-44 bg-gradient-to-b from-slate-50 to-slate-100/90 flex items-center justify-center overflow-hidden">
-              ${hasPromo ? `
-                <div class="absolute top-2 left-2 z-10 pointer-events-none select-none">
-                  <div class="relative">
-                    <img
-                      src="imagenes/cinta-oferta.svg"
-                      alt="Super Oferta"
-                      class="block w-32 sm:w-36 h-auto drop-shadow-sm"
-                    />
-                    <span class="absolute top-[18%] right-[18%] w-[26%] h-[50%] flex items-center justify-center font-display font-extrabold text-[#B91C1C] leading-none text-[11px] sm:text-xs tracking-tight text-center whitespace-nowrap">
-                      ${escapeHtml(p.promoLabel)}
-                    </span>
-                  </div>
+            ${hasPromo ? `
+              <div class="absolute -top-5 -left-5 sm:-top-6 sm:-left-6 z-20 pointer-events-none select-none">
+                <div class="relative">
+                  <img
+                    src="imagenes/cinta-oferta.svg"
+                    alt="Super Oferta"
+                    class="block w-32 sm:w-36 h-auto drop-shadow-md"
+                  />
+                  <span class="absolute top-[18%] right-[18%] w-[26%] h-[50%] flex items-center justify-center font-display font-extrabold text-[#B91C1C] leading-none text-[11px] sm:text-xs tracking-tight text-center whitespace-nowrap">
+                    ${escapeHtml(p.promoLabel)}
+                  </span>
                 </div>
-              ` : ''}
+              </div>
+            ` : ''}
+            <div class="relative h-44 rounded-t-2xl bg-gradient-to-b from-slate-50 to-slate-100/90 flex items-center justify-center overflow-hidden">
               <img
                 src="${escapeHtml(p.imageUrl)}"
                 alt="${escapeHtml(p.name)}"
