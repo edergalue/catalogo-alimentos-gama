@@ -870,11 +870,7 @@
                 ` : ''}
                 <h3 class="font-display font-bold text-slate-900 text-sm leading-snug">${escapeHtml(p.name)}</h3>
                 ${pricing.nextTier ? `
-                  <div class="mt-1.5">
-                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 tabular-nums">
-                      Llevando ${Number.isInteger(pricing.nextTier.min_qty) ? pricing.nextTier.min_qty : pricing.nextTier.min_qty}+: ${escapeHtml(pricing.nextTier.promo_label || `$${pricing.nextTier.precio_unitario.toFixed(2)}`)}
-                    </span>
-                  </div>
+                  <p class="text-xs font-bold text-amber-500 mt-1.5 tabular-nums">Descuento por +${pricing.nextTier.min_qty} unidades</p>
                 ` : ''}
               </div>
 
