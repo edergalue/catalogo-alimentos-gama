@@ -603,6 +603,26 @@
             promoLabel = `-${formatPct(promoPct)}%`;
           }
 
+          const rawTiers = Array.isArray(p.escalas_promo) ? p.escalas_promo : [];
+          const promoTiers = rawTiers
+            .map(t => {
+              const minQty = toOptionalNumber(t?.min_qty ?? t?.minQty);
+              const tierPrice = toOptionalNumber(t?.precio_unitario ?? t?.price ?? t?.precio);
+              const tierPromoPct = toOptionalNumber(t?.promo_pct ?? t?.promoPct) ?? 0;
+              const rawTierLabel = typeof (t?.promo_label ?? t?.promoLabel) === 'string'
+                ? (t.promo_label ?? t.promoLabel).trim()
+                : '';
+              if (minQty === null || minQty <= 0 || tierPrice === null || tierPrice < 0) return null;
+              return {
+                min_qty: minQty,
+                precio_unitario: round2(tierPrice),
+                promo_pct: tierPromoPct,
+                promo_label: rawTierLabel || (tierPromoPct > 0 ? `-${formatPct(tierPromoPct)}%` : '')
+              };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.min_qty - b.min_qty);
+
           return {
             id,
             code,
@@ -620,10 +640,65 @@
             marginPct,
             promoPct,
             promoLabel,
+            promoTiers,
             imageUrl: p.image_url || `${CONFIG.ODOO_URL}/web/image/product.product/${id}/image_512`
           };
         })
         .filter(Boolean);
+    }
+
+    function getActivePricing(product, qty) {
+      const numQty = Number(qty) || 0;
+      const effectiveQty = Math.max(numQty, 1);
+      const tiers = Array.isArray(product.promoTiers) ? product.promoTiers : [];
+
+      let activeTier = null;
+      for (const tier of tiers) {
+        if (numQty >= tier.min_qty) {
+          activeTier = tier;
+        }
+      }
+
+      const nextTier = tiers.find(tier => tier.min_qty > numQty) || null;
+
+      const activePrice = activeTier ? activeTier.precio_unitario : product.price;
+      const promoPct = activeTier ? activeTier.promo_pct : product.promoPct;
+      const promoLabel = activeTier
+        ? (activeTier.promo_label || (promoPct > 0 ? `-${formatPct(promoPct)}%` : ''))
+        : product.promoLabel;
+
+      let basePrice = product.basePrice;
+      if (promoPct > 0 && !(basePrice > activePrice)) {
+        if (product.price > activePrice) {
+          basePrice = product.price;
+        } else if (promoPct < 100 && activePrice > 0) {
+          basePrice = round2(activePrice / (1 - promoPct / 100));
+        }
+      }
+
+      let unitProfit = 0;
+      let marginPct = 0;
+      if (product.suggestedPvp > activePrice) {
+        unitProfit = round2(product.suggestedPvp - activePrice);
+        marginPct = activePrice > 0 ? round2((unitProfit / activePrice) * 100) : 0;
+      } else if (!activeTier && product.estimatedProfit > 0) {
+        unitProfit = product.estimatedProfit;
+        marginPct = product.marginPct;
+      }
+
+      const totalProfit = unitProfit > 0 ? round2(unitProfit * effectiveQty) : 0;
+
+      return {
+        activePrice,
+        basePrice,
+        promoPct,
+        promoLabel,
+        unitProfit,
+        totalProfit,
+        marginPct,
+        activeTier,
+        nextTier
+      };
     }
 
     async function loadCatalog() {
@@ -720,14 +795,16 @@
         const initials = p.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'AG';
         const stockLabel = outOfStock ? 'Agotado' : 'Disponible';
 
-        const hasPromo = p.promoPct > 0;
-        const hasBasePrice = hasPromo && p.basePrice > 0;
-        const hasProfit = p.estimatedProfit > 0;
+        const pricing = getActivePricing(p, qty);
+        const hasPromo = pricing.promoPct > 0;
+        const hasBasePrice = hasPromo && pricing.basePrice > pricing.activePrice;
+        const hasProfit = pricing.totalProfit > 0;
         const hasPvp = p.suggestedPvp > 0;
+        const profitPrefix = qty > 1 ? `Por ${qty} unidades ganas:` : 'Por unidad ganas:';
         const profitLabel = hasProfit
-          ? (p.marginPct > 0
-            ? `+$${p.estimatedProfit.toFixed(2)} (+${formatPct(p.marginPct)}%)`
-            : `+$${p.estimatedProfit.toFixed(2)}`)
+          ? (pricing.marginPct > 0
+            ? `+$${pricing.totalProfit.toFixed(2)} (+${formatPct(pricing.marginPct)}%)`
+            : `+$${pricing.totalProfit.toFixed(2)}`)
           : '';
 
         return `
@@ -745,7 +822,7 @@
                     class="block w-32 sm:w-36 h-auto drop-shadow-md"
                   />
                   <span class="absolute top-[18%] right-[18%] w-[26%] h-[50%] flex items-center justify-center font-display font-extrabold text-[#B91C1C] leading-none text-[11px] sm:text-xs tracking-tight text-center whitespace-nowrap">
-                    ${escapeHtml(p.promoLabel)}
+                    ${escapeHtml(pricing.promoLabel)}
                   </span>
                 </div>
               </div>
@@ -779,7 +856,7 @@
                 ${(hasProfit || p.uom) ? `
                   <div class="flex items-center justify-end gap-1.5 flex-wrap mb-1.5">
                     ${hasProfit ? `
-                      <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Por unidad ganas:</span>
+                      <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${profitPrefix}</span>
                       <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-full bg-lime-400/25 text-lime-900 border border-lime-500/40 backdrop-blur-sm tabular-nums whitespace-nowrap">
                         ${escapeHtml(profitLabel)}
                       </span>
@@ -787,15 +864,22 @@
                   </div>
                 ` : ''}
                 <h3 class="font-display font-bold text-slate-900 text-sm leading-snug">${escapeHtml(p.name)}</h3>
+                ${pricing.nextTier ? `
+                  <div class="mt-1.5">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 tabular-nums">
+                      Llevando ${Number.isInteger(pricing.nextTier.min_qty) ? pricing.nextTier.min_qty : pricing.nextTier.min_qty}+: ${escapeHtml(pricing.nextTier.promo_label || `$${pricing.nextTier.precio_unitario.toFixed(2)}`)}
+                    </span>
+                  </div>
+                ` : ''}
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
                 <div class="min-w-0 tabular-nums">
                   ${hasBasePrice ? `
-                    <div class="text-[11px] font-medium text-slate-400 line-through leading-none mb-0.5">$${p.basePrice.toFixed(2)}</div>
+                    <div class="text-[11px] font-medium text-slate-400 line-through leading-none mb-0.5">$${pricing.basePrice.toFixed(2)}</div>
                   ` : ''}
                   <div class="flex items-baseline gap-1">
-                    <span class="font-display text-xl font-extrabold text-slate-900 leading-none">$${p.price.toFixed(2)}</span>
+                    <span class="font-display text-xl font-extrabold text-slate-900 leading-none">$${pricing.activePrice.toFixed(2)}</span>
                     <span class="text-[11px] font-medium text-slate-400">${escapeHtml(p.currency)}</span>
                   </div>
                 </div>
@@ -848,9 +932,19 @@
     function getCartSummary() {
       const items = Object.entries(state.cart).map(([id, qty]) => {
         const p = state.products.find(x => x.id === Number(id));
-        return p ? { ...p, qty, subtotal: p.price * qty } : null;
+        if (!p) return null;
+        const pricing = getActivePricing(p, qty);
+        const subtotal = round2(pricing.activePrice * qty);
+        return {
+          ...p,
+          qty,
+          price: pricing.activePrice,
+          promoPct: pricing.promoPct,
+          promoLabel: pricing.promoLabel,
+          subtotal
+        };
       }).filter(Boolean);
-      const total = items.reduce((acc, i) => acc + i.subtotal, 0);
+      const total = round2(items.reduce((acc, i) => acc + i.subtotal, 0));
       const count = items.reduce((acc, i) => acc + i.qty, 0);
       return { items, total, count };
     }
@@ -876,7 +970,7 @@
         <div class="py-3 flex items-center justify-between gap-3 text-sm">
           <div class="min-w-0">
             <p class="font-semibold text-slate-900 truncate">${escapeHtml(i.name)}</p>
-            <p class="text-xs text-slate-500 mt-0.5 tabular-nums">${i.qty} × $${i.price.toFixed(2)} ${escapeHtml(i.currency)}</p>
+            <p class="text-xs text-slate-500 mt-0.5 tabular-nums">${i.qty} × $${i.price.toFixed(2)} ${escapeHtml(i.currency)}${i.promoPct > 0 && i.promoLabel ? ` <span class="font-semibold text-emerald-700">(${escapeHtml(i.promoLabel)})</span>` : ''}</p>
           </div>
           <span class="font-display font-bold text-slate-900 shrink-0 tabular-nums">$${i.subtotal.toFixed(2)}</span>
         </div>
