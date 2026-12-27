@@ -252,7 +252,7 @@
         <div class="min-w-0">
           <p class="text-[11px] sm:text-xs text-slate-300 truncate"><span id="cart-count" class="font-bold text-white">0</span> productos en tu pedido</p>
           <p class="font-display text-lg sm:text-xl font-extrabold text-white tabular-nums leading-tight">
-            $<span id="cart-total">0.00</span> <span class="text-xs font-medium text-slate-400">USD</span>
+            $<span id="cart-total">0.00</span> <span class="text-xs font-medium text-slate-400">USD + IVA</span>
           </p>
           <div id="cart-profit-wrap" class="hidden mt-1">
             <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-300 border border-lime-400/35 tabular-nums whitespace-nowrap">
@@ -294,9 +294,19 @@
       <div class="p-6 overflow-y-auto space-y-5 flex-1">
         <div id="checkout-items" class="divide-y divide-slate-100"></div>
 
-        <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 flex items-center justify-between">
-          <span class="text-sm font-semibold text-slate-700">Total estimado</span>
-          <span class="font-display text-xl font-extrabold text-slate-900 tabular-nums">$<span id="checkout-total">0.00</span> <span class="text-xs font-semibold text-slate-500">USD</span></span>
+        <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-sm text-slate-600 tabular-nums">
+            <span>Base imponible</span>
+            <span class="font-semibold text-slate-700">$<span id="checkout-subtotal">0.00</span> USD</span>
+          </div>
+          <div class="flex items-center justify-between text-sm text-slate-600 tabular-nums">
+            <span>IVA (16%)</span>
+            <span class="font-semibold text-slate-700">$<span id="checkout-iva">0.00</span> USD</span>
+          </div>
+          <div class="border-t border-brand-200/70 pt-2 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-800">Total a pagar</span>
+            <span class="font-display text-xl font-extrabold text-slate-900 tabular-nums">$<span id="checkout-total">0.00</span> <span class="text-xs font-semibold text-slate-500">USD</span></span>
+          </div>
         </div>
 
         <div>
@@ -395,7 +405,8 @@
       API_BASE: 'https://atom.alimentosgama.com/webhook',
       ODOO_URL: 'https://alimentosgama.com',
       SALES_WHATSAPP: '584146899226',
-      DEMO_METRICS: true
+      DEMO_METRICS: true,
+      IVA_RATE: 0.16
     };
 
     // ==================== ESTADO ====================
@@ -883,6 +894,7 @@
                     <span class="font-display text-xl font-extrabold text-slate-900 leading-none">$${pricing.activePrice.toFixed(2)}</span>
                     <span class="text-[11px] font-medium text-slate-400">${escapeHtml(p.currency)}</span>
                   </div>
+                  <div class="text-[10px] font-medium text-slate-400 leading-none mt-0.5">+ IVA</div>
                 </div>
 
                 ${hasPvp ? `
@@ -948,9 +960,11 @@
         };
       }).filter(Boolean);
       const total = round2(items.reduce((acc, i) => acc + i.subtotal, 0));
+      const iva = round2(total * CONFIG.IVA_RATE);
+      const grandTotal = round2(total + iva);
       const totalProfit = round2(items.reduce((acc, i) => acc + i.profit, 0));
       const count = items.reduce((acc, i) => acc + i.qty, 0);
-      return { items, total, totalProfit, count };
+      return { items, total, iva, grandTotal, count, totalProfit };
     }
 
     function updateCartBar() {
@@ -975,7 +989,7 @@
 
     // ==================== CHECKOUT & ENVÍO ====================
     function openCheckout() {
-      const { items, total } = getCartSummary();
+      const { items, total, iva, grandTotal } = getCartSummary();
       if (!items.length) return;
 
       document.getElementById('checkout-items').innerHTML = items.map(i => `
@@ -988,7 +1002,9 @@
         </div>
       `).join('');
 
-      document.getElementById('checkout-total').textContent = total.toFixed(2);
+      document.getElementById('checkout-subtotal').textContent = total.toFixed(2);
+      document.getElementById('checkout-iva').textContent = iva.toFixed(2);
+      document.getElementById('checkout-total').textContent = grandTotal.toFixed(2);
       document.getElementById('checkout-error').classList.add('hidden');
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
@@ -1005,7 +1021,7 @@
     }
 
     async function submitOrder() {
-      const { items, total } = getCartSummary();
+      const { items, grandTotal } = getCartSummary();
       const btn = document.getElementById('submit-order-btn');
       const errEl = document.getElementById('checkout-error');
       const phone = formatWaPhone(document.getElementById('order-phone').value);
@@ -1022,7 +1038,7 @@
         note: note || 'Pedido registrado desde Catálogo Web',
         lines: items.map(i => ({ product_id: i.id, quantity: i.qty })),
         resumen_texto: items.map(i => `• ${i.qty}x ${i.name} ($${i.subtotal.toFixed(2)})`).join('\n'),
-        total_estimado: Number(total.toFixed(2))
+        total_estimado: Number(grandTotal.toFixed(2))
       };
 
       try {
@@ -1038,7 +1054,7 @@
         }
 
         const orderName = data?.order_name || data?.name || data?.pedido?.name || 'Registrado';
-        const finalTotal = Number(data?.amount_total ?? data?.total ?? total).toFixed(2);
+        const finalTotal = Number(data?.amount_total ?? data?.total ?? grandTotal).toFixed(2);
 
         closeCheckout();
         state.cart = {};
