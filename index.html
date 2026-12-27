@@ -144,7 +144,7 @@
                   type="text"
                   required
                   autocomplete="off"
-                  placeholder="Ej: J0000000 o V0000000"
+                  placeholder="Ej: J407225529 o V20691001"
                   class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 outline-none text-base font-medium uppercase tracking-wide transition"
                 />
               </div>
@@ -183,7 +183,7 @@
       </div>
 
       <p class="text-center text-xs text-slate-400 mt-5">
-        © Alimentos GAMA · Plataforma de Pedidos
+        © Alimentos GAMA · Plataforma de Pedidos Mayoristas
       </p>
     </div>
   </main>
@@ -390,7 +390,7 @@
       API_BASE: 'https://atom.alimentosgama.com/webhook',
       ODOO_URL: 'https://alimentosgama.com',
       SALES_WHATSAPP: '584146899226',
-      DEMO_METRICS: false
+      DEMO_METRICS: true
     };
 
     // ==================== ESTADO ====================
@@ -735,9 +735,18 @@
           }">
             <div class="relative h-44 bg-gradient-to-b from-slate-50 to-slate-100/90 flex items-center justify-center overflow-hidden">
               ${hasPromo ? `
-                <span class="absolute top-3 -left-8 z-10 w-28 py-0.5 px-6 -rotate-45 bg-gradient-to-r from-sky-500 to-brand-600 text-white text-[11px] font-display font-extrabold tracking-wide text-center shadow-md shadow-sky-900/20 pointer-events-none select-none truncate">
-                  ${escapeHtml(p.promoLabel)}
-                </span>
+                <div class="absolute top-2 left-2 z-10 pointer-events-none select-none">
+                  <div class="relative">
+                    <img
+                      src="imagenes/cinta-oferta.svg"
+                      alt="Super Oferta"
+                      class="block w-32 sm:w-36 h-auto drop-shadow-sm"
+                    />
+                    <span class="absolute top-[18%] right-[18%] w-[26%] h-[50%] flex items-center justify-center font-display font-extrabold text-[#B91C1C] leading-none text-[11px] sm:text-xs tracking-tight text-center whitespace-nowrap">
+                      ${escapeHtml(p.promoLabel)}
+                    </span>
+                  </div>
+                </div>
               ` : ''}
               <img
                 src="${escapeHtml(p.imageUrl)}"
