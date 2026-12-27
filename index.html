@@ -389,7 +389,8 @@
     const CONFIG = {
       API_BASE: 'https://atom.alimentosgama.com/webhook',
       ODOO_URL: 'https://alimentosgama.com',
-      SALES_WHATSAPP: '584146899226'
+      SALES_WHATSAPP: '584146899226',
+      DEMO_METRICS: true
     };
 
     // ==================== ESTADO ====================
@@ -430,6 +431,21 @@
         }
       }
       return name;
+    }
+
+    function toOptionalNumber(value) {
+      if (value === null || value === undefined || value === '') return null;
+      const num = Number(value);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function round2(value) {
+      return Math.round((value + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatPct(value) {
+      const rounded = round2(value);
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(/\.0$/, '');
     }
 
     // ==================== INICIO ====================
@@ -538,28 +554,74 @@
         : (raw?.productos || raw?.products || raw?.items || raw?.catalogo || raw?.data || []);
 
       return list
-        .map(p => {
+        .map((p, index) => {
           const id = Number(p.product_id ?? p.id);
           if (!id) return null;
           const code = p.codigo || p.default_code || p.sku || '';
           const name = cleanProductName(p.nombre || p.name, code);
           const price = Number(p.precio_unitario ?? p.price ?? p.precio ?? p.price_unit ?? p.list_price ?? 0);
+          const safePrice = Number.isFinite(price) ? price : 0;
           const stock = Number(p.stock_disponible ?? p.qty_available ?? p.stock ?? p.existencia ?? p.disponible ?? 0);
           const tracksStock = p.controla_stock !== false;
           const category = p.categoria || p.category_name || p.categ_name || (typeof p.category === 'string' ? p.category : p.category?.name) || 'General';
           const uom = p.unidad_medida || '';
           const currency = p.moneda || 'USD';
 
+          // Campos comerciales opcionales desde Odoo
+          const rawBasePrice = toOptionalNumber(p.precio_base);
+          const rawPvp = toOptionalNumber(p.pvp_sugerido);
+          const rawUnitPvp = toOptionalNumber(p.pvp_unitario_sugerido);
+          const rawProfit = toOptionalNumber(p.ganancia_estimada);
+          const rawMargin = toOptionalNumber(p.margen_pct);
+          const rawPromoPct = toOptionalNumber(p.promo_pct);
+          const rawPromoLabel = typeof p.promo_label === 'string' ? p.promo_label.trim() : '';
+
+          let basePrice = rawBasePrice ?? 0;
+          let suggestedPvp = rawPvp ?? 0;
+          let suggestedUnitPvp = rawUnitPvp ?? 0;
+          let estimatedProfit = rawProfit ?? 0;
+          let marginPct = rawMargin ?? 0;
+          let promoPct = rawPromoPct ?? 0;
+          let promoLabel = rawPromoLabel;
+
+          if (CONFIG.DEMO_METRICS && safePrice > 0) {
+            if (rawPvp === null) {
+              suggestedPvp = round2(safePrice * 1.35);
+            }
+            if (rawProfit === null && suggestedPvp > safePrice) {
+              estimatedProfit = round2(suggestedPvp - safePrice);
+            }
+            if (rawMargin === null && suggestedPvp > safePrice) {
+              marginPct = rawPvp === null ? 35 : round2(((suggestedPvp - safePrice) / safePrice) * 100);
+            }
+            if (rawPromoPct === null && rawBasePrice === null && !rawPromoLabel && index % 3 === 0) {
+              promoPct = 7;
+              promoLabel = '-7%';
+              basePrice = round2(safePrice / (1 - promoPct / 100));
+            }
+          }
+
+          if (promoPct > 0 && !promoLabel) {
+            promoLabel = `-${formatPct(promoPct)}%`;
+          }
+
           return {
             id,
             code,
             name,
-            price: Number.isFinite(price) ? price : 0,
+            price: safePrice,
             stock: Number.isFinite(stock) ? stock : 0,
             tracksStock,
             category,
             uom,
             currency,
+            basePrice,
+            suggestedPvp,
+            suggestedUnitPvp,
+            estimatedProfit,
+            marginPct,
+            promoPct,
+            promoLabel,
             imageUrl: p.image_url || `${CONFIG.ODOO_URL}/web/image/product.product/${id}/image_512`
           };
         })
@@ -655,6 +717,16 @@
           ? 'Agotado'
           : (!p.tracksStock ? 'Disponible' : `Disp: ${Number.isInteger(p.stock) ? p.stock : p.stock.toFixed(2)}`);
 
+        const hasPromo = p.promoPct > 0;
+        const hasBasePrice = hasPromo && p.basePrice > 0;
+        const hasProfit = p.estimatedProfit > 0;
+        const hasPvp = p.suggestedPvp > 0;
+        const profitLabel = hasProfit
+          ? (p.marginPct > 0
+            ? `Ganas +$${p.estimatedProfit.toFixed(2)} (+${formatPct(p.marginPct)}%)`
+            : `Ganas +$${p.estimatedProfit.toFixed(2)}`)
+          : '';
+
         return `
           <article class="group bg-white rounded-2xl border overflow-hidden flex flex-col transition-all duration-200 hover:shadow-lg hover:shadow-slate-200/70 hover:-translate-y-0.5 ${
             qty > 0
@@ -662,6 +734,11 @@
               : 'border-slate-200/80 shadow-sm'
           }">
             <div class="relative h-44 bg-gradient-to-b from-slate-50 to-slate-100/90 flex items-center justify-center overflow-hidden">
+              ${hasPromo ? `
+                <span class="absolute top-3 -left-8 z-10 w-28 py-0.5 px-6 -rotate-45 bg-gradient-to-r from-sky-500 to-brand-600 text-white text-[11px] font-display font-extrabold tracking-wide text-center shadow-md shadow-sky-900/20 pointer-events-none select-none truncate">
+                  ${escapeHtml(p.promoLabel)}
+                </span>
+              ` : ''}
               <img
                 src="${escapeHtml(p.imageUrl)}"
                 alt="${escapeHtml(p.name)}"
@@ -687,29 +764,49 @@
 
             <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  ${p.code ? `<span class="inline-block text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(p.code)}</span>` : '<span></span>'}
-                  ${p.uom ? `<span class="text-[11px] text-slate-400">${escapeHtml(p.uom)}</span>` : ''}
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  ${p.code ? `<span class="inline-block text-[10px] font-mono font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md shrink-0 max-w-[110px] truncate">${escapeHtml(p.code)}</span>` : '<span></span>'}
+                  <div class="flex items-center justify-end gap-1.5 flex-wrap min-w-0">
+                    ${p.uom ? `<span class="text-[11px] text-slate-400 truncate max-w-[110px]">${escapeHtml(p.uom)}</span>` : ''}
+                    ${hasProfit ? `
+                      <span class="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/80 tabular-nums whitespace-nowrap">
+                        ${escapeHtml(profitLabel)}
+                      </span>
+                    ` : ''}
+                  </div>
                 </div>
                 <h3 class="font-display font-bold text-slate-900 text-sm leading-snug">${escapeHtml(p.name)}</h3>
               </div>
 
-              <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                <div class="tabular-nums">
-                  <span class="font-display text-xl font-extrabold text-slate-900">$${p.price.toFixed(2)}</span>
-                  <span class="text-[11px] font-medium text-slate-400 ml-0.5">${escapeHtml(p.currency)}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <div class="min-w-0 tabular-nums">
+                  ${hasBasePrice ? `
+                    <div class="text-[11px] font-medium text-slate-400 line-through leading-none mb-0.5">$${p.basePrice.toFixed(2)}</div>
+                  ` : ''}
+                  <div class="flex items-baseline gap-1">
+                    <span class="font-display text-xl font-extrabold text-slate-900 leading-none">$${p.price.toFixed(2)}</span>
+                    <span class="text-[11px] font-medium text-slate-400">${escapeHtml(p.currency)}</span>
+                  </div>
                 </div>
 
+                ${hasPvp ? `
+                  <div class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 text-center leading-tight tabular-nums shrink-0">
+                    <p class="text-[10px] font-medium text-slate-500">PVP sug.</p>
+                    <p class="text-xs font-bold text-slate-800">$${p.suggestedPvp.toFixed(2)}</p>
+                    ${p.suggestedUnitPvp > 0 ? `<p class="text-[10px] text-slate-400">$${p.suggestedUnitPvp.toFixed(2)} c/u</p>` : ''}
+                  </div>
+                ` : ''}
+
                 ${outOfStock ? `
-                  <span class="text-xs text-slate-400 font-medium px-2.5 py-1 rounded-lg bg-slate-50">Sin stock</span>
+                  <span class="text-xs text-slate-400 font-medium px-2.5 py-1 rounded-lg bg-slate-50 shrink-0">Sin stock</span>
                 ` : qty === 0 ? `
                   <button
                     type="button"
                     onclick="updateQty(${p.id}, 1)"
-                    class="px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-semibold text-xs transition shadow-sm"
+                    class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-semibold text-xs transition shadow-sm shrink-0"
                   >+ Agregar</button>
                 ` : `
-                  <div class="flex items-center gap-1.5 bg-brand-50 border border-brand-200/80 rounded-xl p-1">
+                  <div class="flex items-center gap-1.5 bg-brand-50 border border-brand-200/80 rounded-xl p-1 shrink-0">
                     <button type="button" onclick="updateQty(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-bold shadow-sm transition">−</button>
                     <span class="w-7 text-center text-sm font-bold text-brand-900 tabular-nums">${qty}</span>
                     <button type="button" onclick="updateQty(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-sm transition">+</button>
