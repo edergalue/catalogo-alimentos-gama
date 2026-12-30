@@ -206,15 +206,30 @@
   <!-- ==================== VISTA 2: CATÁLOGO ==================== -->
   <main id="view-catalog" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32 overflow-x-clip">
     <!-- Banner de cliente móvil -->
-    <div class="sm:hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm px-4 py-3 mb-4 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <p id="client-name-mobile" class="font-display text-sm font-bold text-slate-900 truncate"></p>
-        <p id="client-vat-mobile" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+    <div class="sm:hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm px-4 py-3 mb-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p id="client-name-mobile" class="font-display text-sm font-bold text-slate-900 truncate"></p>
+          <p id="client-vat-mobile" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+        </div>
+        <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Verificado
+        </span>
       </div>
-      <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        Verificado
-      </span>
+      <p id="client-credit-mobile" class="hidden border-t border-slate-100 mt-2.5 pt-2.5 text-xs text-slate-600 leading-relaxed"></p>
+    </div>
+
+    <!-- Indicador de crédito escritorio -->
+    <div class="hidden sm:block">
+      <div id="client-credit-desktop" class="hidden items-center gap-2.5 bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm px-4 py-2.5 mb-4">
+        <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+          </svg>
+        </span>
+        <p id="client-credit-desktop-text" class="text-xs text-slate-600 leading-relaxed"></p>
+      </div>
     </div>
 
     <!-- Buscador y filtros -->
@@ -426,7 +441,7 @@
 
     // ==================== ESTADO ====================
     let state = {
-      client: null,       // { id, name, vat, phone, pricelist }
+      client: null,       // { id, name, vat, phone, pricelist, creditLimitUsd, creditDays }
       products: [],       // lista normalizada
       categories: [],     // lista de categorías únicas
       cart: {},           // { [productId]: quantity }
@@ -506,6 +521,7 @@
       localStorage.removeItem('gama_b2b_client');
       state = { client: null, products: [], categories: [], cart: {}, selectedCategory: 'Todos' };
       document.getElementById('vat-input').value = '';
+      renderClientCreditInfo();
       showLogin();
     }
 
@@ -541,12 +557,17 @@
           throw new Error(data?.detail || data?.message || 'No encontramos un cliente registrado con ese RIF/Cédula.');
         }
 
+        const rawCreditLimitUsd = Number(cliente.limite_credito_usd ?? cliente.limite_credito ?? cliente.credit_limit ?? 0);
+        const rawCreditDays = Number(cliente.dias_credito ?? cliente.credit_days ?? 0);
+
         state.client = {
           id: cliente.id,
           name: cliente.name || 'Cliente',
           vat: cliente.vat || vat,
           phone: cliente.mobile || cliente.phone || '',
-          pricelist: cliente.pricelist || ''
+          pricelist: cliente.pricelist || '',
+          creditLimitUsd: Number.isFinite(rawCreditLimitUsd) ? rawCreditLimitUsd : 0,
+          creditDays: Number.isFinite(rawCreditDays) ? rawCreditDays : 0
         };
         localStorage.setItem('gama_b2b_client', JSON.stringify(state.client));
         enterCatalog();
@@ -560,6 +581,52 @@
     }
 
     // ==================== CATÁLOGO ====================
+    function renderClientCreditInfo() {
+      const mobileEl = document.getElementById('client-credit-mobile');
+      const desktopEl = document.getElementById('client-credit-desktop');
+      const desktopTextEl = document.getElementById('client-credit-desktop-text');
+
+      const rawLimit = Number(state.client?.creditLimitUsd ?? 0);
+      const rawDays = Number(state.client?.creditDays ?? 0);
+      const creditLimitUsd = Number.isFinite(rawLimit) ? rawLimit : 0;
+      const creditDays = Number.isFinite(rawDays) ? Math.trunc(rawDays) : 0;
+
+      if (!(creditLimitUsd > 0)) {
+        if (mobileEl) {
+          mobileEl.innerHTML = '';
+          mobileEl.classList.add('hidden');
+        }
+        if (desktopTextEl) {
+          desktopTextEl.innerHTML = '';
+        }
+        if (desktopEl) {
+          desktopEl.classList.add('hidden');
+          desktopEl.classList.remove('flex');
+        }
+        return;
+      }
+
+      const amountText = `$${creditLimitUsd.toFixed(2)}`;
+      let messageHtml = `Tu nivel de confianza con nosotros te permite un límite de crédito de <span class="font-semibold text-slate-900 tabular-nums">${escapeHtml(amountText)}</span>`;
+      if (creditDays > 0) {
+        const daysLabel = creditDays === 1 ? 'día' : 'días';
+        messageHtml += ` y <span class="font-semibold text-slate-900 tabular-nums">${escapeHtml(String(creditDays))} ${daysLabel}</span>`;
+      }
+      messageHtml += '.';
+
+      if (mobileEl) {
+        mobileEl.innerHTML = messageHtml;
+        mobileEl.classList.remove('hidden');
+      }
+      if (desktopTextEl) {
+        desktopTextEl.innerHTML = messageHtml;
+      }
+      if (desktopEl) {
+        desktopEl.classList.remove('hidden');
+        desktopEl.classList.add('flex');
+      }
+    }
+
     async function enterCatalog() {
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-catalog').classList.remove('hidden');
@@ -573,6 +640,7 @@
       document.getElementById('client-name-mobile').textContent = state.client.name;
       document.getElementById('client-vat-mobile').textContent = vatLabel;
       document.getElementById('order-phone').value = state.client.phone || '';
+      renderClientCreditInfo();
 
       await loadCatalog();
     }
