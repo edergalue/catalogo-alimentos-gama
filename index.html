@@ -324,6 +324,13 @@
       <div class="p-6 overflow-y-auto space-y-5 flex-1">
         <div id="checkout-items" class="divide-y divide-slate-100"></div>
 
+        <div id="checkout-credit-info" class="hidden items-start gap-2.5 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 leading-relaxed">
+          <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <p id="checkout-credit-text" class="min-w-0"></p>
+        </div>
+
         <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-4 space-y-2">
           <div class="flex items-center justify-between text-sm text-slate-600 tabular-nums">
             <span>Base imponible</span>
@@ -336,6 +343,18 @@
           <div class="border-t border-brand-200/70 pt-2 flex items-center justify-between">
             <span class="text-sm font-bold text-slate-800">Total a pagar</span>
             <span class="font-display text-xl font-extrabold text-slate-900 tabular-nums">$<span id="checkout-total">0.00</span> <span class="text-xs font-semibold text-slate-500">USD</span></span>
+          </div>
+          <div id="checkout-early-pay" class="hidden border-t border-brand-200/60 pt-2.5 mt-1">
+            <div class="bg-emerald-50/90 border border-emerald-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <p id="checkout-early-pay-label" class="text-xs font-bold text-emerald-800 leading-snug"></p>
+                <p id="checkout-early-pay-saving" class="text-[11px] text-emerald-700 tabular-nums mt-0.5"></p>
+              </div>
+              <div class="text-right shrink-0 tabular-nums">
+                <span class="block text-[10px] font-semibold uppercase tracking-wide text-emerald-700/90 leading-none">Con pronto pago</span>
+                <span class="font-display text-sm font-extrabold text-emerald-900 leading-tight">$<span id="checkout-early-pay-total">0.00</span> <span class="text-[10px] font-semibold text-emerald-700">USD</span></span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -436,7 +455,19 @@
       ODOO_URL: 'https://alimentosgama.com',
       SALES_WHATSAPP: '584146899226',
       DEMO_METRICS: true,
-      IVA_RATE: 0.16
+      IVA_RATE: 0.16,
+      EARLY_PAYMENT: {
+        ENABLED: true,
+        // Escalas según cantidad total de unidades en el carrito (de menor a mayor).
+        // Se aplica la escala más alta donde qtyTotal >= min_qty.
+        TIERS: [
+          { min_qty: 1, pct: 3 },
+          { min_qty: 10, pct: 5 },
+          { min_qty: 20, pct: 8 }
+        ],
+        // Opcional: si en el futuro se quiere limitar pronto pago a X días, dejar null o un número
+        MAX_DAYS: null
+      }
     };
 
     // ==================== ESTADO ====================
@@ -1071,8 +1102,119 @@
     }
 
     // ==================== CHECKOUT & ENVÍO ====================
+    function formatCreditDueDate(days, now = new Date()) {
+      const months = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+      const day = target.getDate();
+      const monthName = months[target.getMonth()];
+      if (target.getFullYear() === now.getFullYear()) {
+        return `${day} de ${monthName}`;
+      }
+      return `${day} de ${monthName} de ${target.getFullYear()}`;
+    }
+
+    function renderCheckoutCreditInfo(grandTotal, now = new Date()) {
+      const wrapEl = document.getElementById('checkout-credit-info');
+      const textEl = document.getElementById('checkout-credit-text');
+      if (!wrapEl || !textEl) return;
+
+      const rawLimit = Number(state.client?.creditLimitUsd ?? 0);
+      const rawDays = Number(state.client?.creditDays ?? 0);
+      const creditLimitUsd = Number.isFinite(rawLimit) ? rawLimit : 0;
+      const creditDays = Number.isFinite(rawDays) ? Math.trunc(rawDays) : 0;
+
+      if (!(creditLimitUsd > 0)) {
+        textEl.innerHTML = '';
+        wrapEl.classList.add('hidden');
+        wrapEl.classList.remove('flex');
+        return;
+      }
+
+      const excess = round2(grandTotal - creditLimitUsd);
+      const hasDays = creditDays > 0;
+      const dueDate = hasDays ? formatCreditDueDate(creditDays, now) : '';
+
+      if (excess <= 0) {
+        if (!hasDays) {
+          textEl.innerHTML = '';
+          wrapEl.classList.add('hidden');
+          wrapEl.classList.remove('flex');
+          return;
+        }
+        textEl.innerHTML = `Hasta el día <strong class="font-semibold text-amber-950">${escapeHtml(dueDate)}</strong> para cancelar la factura.`;
+      } else if (hasDays) {
+        textEl.innerHTML = `Tu crédito cubre hasta <strong class="font-semibold text-amber-950 tabular-nums">$${creditLimitUsd.toFixed(2)}</strong> (a cancelar hasta el día <strong class="font-semibold text-amber-950">${escapeHtml(dueDate)}</strong>). La diferencia de <strong class="font-semibold text-amber-950 tabular-nums">$${excess.toFixed(2)}</strong> debe cancelarse de contado / antes del despacho.`;
+      } else {
+        textEl.innerHTML = `Tu crédito cubre hasta <strong class="font-semibold text-amber-950 tabular-nums">$${creditLimitUsd.toFixed(2)}</strong>. La diferencia de <strong class="font-semibold text-amber-950 tabular-nums">$${excess.toFixed(2)}</strong> debe cancelarse de contado / antes del despacho.`;
+      }
+
+      wrapEl.classList.remove('hidden');
+      wrapEl.classList.add('flex');
+    }
+
+    function getEarlyPaymentInfo(count, baseSubtotal, grandTotal) {
+      const cfg = CONFIG.EARLY_PAYMENT;
+      if (!cfg?.ENABLED || !Array.isArray(cfg.TIERS) || !(count > 0) || !(baseSubtotal > 0)) {
+        return null;
+      }
+
+      let bestTier = null;
+      for (const tier of cfg.TIERS) {
+        const minQty = Number(tier?.min_qty);
+        const pct = Number(tier?.pct);
+        if (!Number.isFinite(minQty) || !Number.isFinite(pct) || pct <= 0) continue;
+        if (count >= minQty && (!bestTier || minQty > bestTier.min_qty || (minQty === bestTier.min_qty && pct > bestTier.pct))) {
+          bestTier = { min_qty: minQty, pct };
+        }
+      }
+
+      if (!bestTier) return null;
+
+      const effectivePct = Math.min(100, bestTier.pct);
+      const discountAmount = round2(baseSubtotal * (effectivePct / 100));
+      const earlyPayTotal = Math.max(0, round2(grandTotal - discountAmount));
+      const rawMaxDays = cfg.MAX_DAYS;
+      const maxDaysNum = rawMaxDays === null || rawMaxDays === undefined || rawMaxDays === '' ? NaN : Number(rawMaxDays);
+      const maxDays = Number.isFinite(maxDaysNum) && Math.trunc(maxDaysNum) > 0 ? Math.trunc(maxDaysNum) : null;
+
+      return {
+        pct: effectivePct,
+        discountAmount,
+        earlyPayTotal,
+        maxDays
+      };
+    }
+
+    function renderCheckoutEarlyPayment(count, baseSubtotal, grandTotal) {
+      const wrapEl = document.getElementById('checkout-early-pay');
+      const labelEl = document.getElementById('checkout-early-pay-label');
+      const savingEl = document.getElementById('checkout-early-pay-saving');
+      const totalEl = document.getElementById('checkout-early-pay-total');
+      if (!wrapEl || !labelEl || !savingEl || !totalEl) return;
+
+      const info = getEarlyPaymentInfo(count, baseSubtotal, grandTotal);
+      if (!info || !(info.discountAmount > 0)) {
+        labelEl.textContent = '';
+        savingEl.textContent = '';
+        totalEl.textContent = '';
+        wrapEl.classList.add('hidden');
+        return;
+      }
+
+      const maxDaysSuffix = info.maxDays
+        ? (info.maxDays === 1 ? ' (en 1 día)' : ` (hasta ${info.maxDays} días)`)
+        : '';
+      labelEl.textContent = `Pronto pago -${formatPct(info.pct)}% de descuento${maxDaysSuffix}`;
+      savingEl.textContent = `Ahorro estimado -$${info.discountAmount.toFixed(2)} sobre base imponible`;
+      totalEl.textContent = info.earlyPayTotal.toFixed(2);
+      wrapEl.classList.remove('hidden');
+    }
+
     function openCheckout() {
-      const { items, total, iva, grandTotal } = getCartSummary();
+      const { items, total, iva, grandTotal, count } = getCartSummary();
       if (!items.length) return;
 
       document.getElementById('checkout-items').innerHTML = items.map(i => `
@@ -1088,6 +1230,8 @@
       document.getElementById('checkout-subtotal').textContent = total.toFixed(2);
       document.getElementById('checkout-iva').textContent = iva.toFixed(2);
       document.getElementById('checkout-total').textContent = grandTotal.toFixed(2);
+      renderCheckoutCreditInfo(grandTotal);
+      renderCheckoutEarlyPayment(count, total, grandTotal);
       document.getElementById('checkout-error').classList.add('hidden');
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
