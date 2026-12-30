@@ -358,6 +358,14 @@
           </div>
         </div>
 
+        <div id="checkout-profit-info" class="hidden items-center justify-between gap-2 bg-lime-50 border border-lime-300/80 rounded-2xl px-4 py-2.5 text-xs text-lime-900">
+          <div class="min-w-0">
+            <p class="font-medium leading-snug">Con PVP estimado ganarías</p>
+            <p id="checkout-profit-margin" class="hidden text-[11px] text-lime-700 tabular-nums mt-0.5"></p>
+          </div>
+          <span id="checkout-profit-amount" class="font-display font-extrabold text-sm text-lime-800 tabular-nums shrink-0">$0.00</span>
+        </div>
+
         <div>
           <label for="order-phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">
             WhatsApp para confirmación del pedido
@@ -1213,8 +1221,44 @@
       wrapEl.classList.remove('hidden');
     }
 
+    function renderCheckoutProfitInfo(totalProfit, baseSubtotal) {
+      const wrapEl = document.getElementById('checkout-profit-info');
+      const amountEl = document.getElementById('checkout-profit-amount');
+      const marginEl = document.getElementById('checkout-profit-margin');
+      if (!wrapEl || !amountEl || !marginEl) return;
+
+      const profit = Number(totalProfit);
+      const base = Number(baseSubtotal);
+      if (!Number.isFinite(profit) || !(profit > 0)) {
+        amountEl.textContent = '';
+        marginEl.textContent = '';
+        marginEl.classList.add('hidden');
+        wrapEl.classList.add('hidden');
+        wrapEl.classList.remove('flex');
+        return;
+      }
+
+      amountEl.textContent = `$${profit.toFixed(2)}`;
+      if (Number.isFinite(base) && base > 0) {
+        const marginPct = round2((profit / base) * 100);
+        if (marginPct > 0) {
+          marginEl.textContent = `(+${formatPct(marginPct)}% sobre tu inversión)`;
+          marginEl.classList.remove('hidden');
+        } else {
+          marginEl.textContent = '';
+          marginEl.classList.add('hidden');
+        }
+      } else {
+        marginEl.textContent = '';
+        marginEl.classList.add('hidden');
+      }
+
+      wrapEl.classList.remove('hidden');
+      wrapEl.classList.add('flex');
+    }
+
     function openCheckout() {
-      const { items, total, iva, grandTotal, count } = getCartSummary();
+      const { items, total, iva, grandTotal, count, totalProfit } = getCartSummary();
       if (!items.length) return;
 
       document.getElementById('checkout-items').innerHTML = items.map(i => `
@@ -1232,12 +1276,14 @@
       document.getElementById('checkout-total').textContent = grandTotal.toFixed(2);
       renderCheckoutCreditInfo(grandTotal);
       renderCheckoutEarlyPayment(count, total, grandTotal);
+      renderCheckoutProfitInfo(totalProfit, total);
       document.getElementById('checkout-error').classList.add('hidden');
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
 
     function closeCheckout() {
       document.getElementById('checkout-modal').classList.add('hidden');
+      renderCheckoutProfitInfo(0, 0);
     }
 
     function formatWaPhone(raw) {
