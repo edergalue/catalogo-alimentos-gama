@@ -779,7 +779,7 @@
             promoPct,
             promoLabel,
             promoTiers,
-            imageUrl: p.image_url || `${CONFIG.ODOO_URL}/web/image/product.product/${id}/image_512`
+            imageUrl: p.image_url || `${CONFIG.ODOO_URL}/api/v1/hermes/producto/${id}/imagen`
           };
         })
         .filter(Boolean);
